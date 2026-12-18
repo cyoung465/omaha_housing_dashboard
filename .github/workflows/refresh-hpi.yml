@@ -2,7 +2,7 @@ name: Refresh FHFA HPI
 
 on:
   schedule:
-    - cron: "0 14 1 * *" # Monthly, at 14:00 UTC on the first
+    - cron: "0 14 1,15 * *" # Bi-Monthly, at 14:00 UTC on the first and 15th
   workflow_dispatch:
 
 permissions:
