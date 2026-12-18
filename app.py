@@ -24,6 +24,55 @@ def load_zhvi_data() -> pd.DataFrame:
     return df.sort_values("date")
 
 
+def nearest_tooltip_line(
+    data: pd.DataFrame,
+    x_title: str,
+    y_encoding: alt.Y,
+    value_field: str,
+    tooltip_title: str,
+    value_format: str,
+):
+    nearest = alt.selection_point(
+        nearest=True,
+        on="pointerover",
+        fields=["date"],
+        empty=False,
+    )
+
+    line = alt.Chart(data).mark_line().encode(
+        x=alt.X("date:T", title=x_title),
+        y=y_encoding,
+    )
+    selectors = (
+        alt.Chart(data)
+        .mark_point()
+        .encode(x=alt.X("date:T"), opacity=alt.value(0))
+        .add_params(nearest)
+    )
+    points = line.transform_filter(nearest).mark_point(size=65)
+    rules = (
+        alt.Chart(data)
+        .mark_rule(color="gray")
+        .encode(
+            x=alt.X("date:T"),
+            opacity=alt.condition(nearest, alt.value(0.3), alt.value(0)),
+            tooltip=[
+                alt.Tooltip("date:T", title=x_title),
+                alt.Tooltip(
+                    f"{value_field}:Q",
+                    title=tooltip_title,
+                    format=value_format,
+                ),
+            ],
+        )
+        .transform_filter(nearest)
+    )
+
+    return alt.layer(line, selectors, points, rules).add_params(
+        alt.selection_interval(bind="scales")
+    )
+
+
 df = load_data()
 zhvi_df = load_zhvi_data()
 
@@ -40,25 +89,13 @@ chart_col1, chart_col2 = st.columns(2)
 with chart_col1:
     st.subheader("Quarterly HPI (Housing Price Index)")
 
-    chart = (
-        alt.Chart(df)
-        .mark_line()
-        .encode(
-            x=alt.X("date:T", title="Quarter"),
-            y=alt.Y(
-                "hpi_index_nsa:Q",
-                title="HPI (not dollars)",
-            ),
-            tooltip=[
-                alt.Tooltip("date:T", title="Quarter"),
-                alt.Tooltip(
-                    "hpi_index_nsa:Q",
-                    title="HPI",
-                    format=".2f",
-                ),
-            ],
-        )
-        .add_params(alt.selection_interval(bind="scales"))
+    chart = nearest_tooltip_line(
+        df,
+        x_title="Quarter",
+        y_encoding=alt.Y("hpi_index_nsa:Q", title="HPI (not dollars)"),
+        value_field="hpi_index_nsa",
+        tooltip_title="HPI",
+        value_format=".2f",
     )
     st.altair_chart(chart, width="stretch")
 
@@ -66,26 +103,13 @@ with chart_col1:
 with chart_col2:
     st.subheader("Year-over-year HPI change")
 
-    chart = (
-        alt.Chart(df)
-        .mark_line()
-        .encode(
-            x=alt.X("date:T", title="Quarter"),
-            y=alt.Y(
-                "yoy_change_pct:Q",
-                title="Change vs. year ago (%)",
-            ),
-            tooltip=[
-                alt.Tooltip("date:T", title="Quarter"),
-                alt.Tooltip(
-                    "yoy_change_pct:Q",
-                    title="Change vs. year ago",
-                    format=".2f",
-                    formatType="number",
-                ),
-            ],
-        )
-        .add_params(alt.selection_interval(bind="scales"))
+    chart = nearest_tooltip_line(
+        df,
+        x_title="Quarter",
+        y_encoding=alt.Y("yoy_change_pct:Q", title="Change vs. year ago (%)"),
+        value_field="yoy_change_pct",
+        tooltip_title="Change vs. year ago",
+        value_format=".2f",
     )
     st.altair_chart(chart, width="stretch")
 
@@ -120,47 +144,29 @@ zhvi_chart_col1, zhvi_chart_col2 = st.columns(2)
 
 with zhvi_chart_col1:
     st.markdown("**Estimated typical home value**")
-    zhvi_chart = (
-        alt.Chart(zhvi_df)
-        .mark_line()
-        .encode(
-            x=alt.X("date:T", title="Month"),
-            y=alt.Y(
-                "zhvi_value_usd:Q",
-                title="Typical home value (USD)",
-                axis=alt.Axis(format="$,.0f"),
-            ),
-            tooltip=[
-                alt.Tooltip("date:T", title="Month"),
-                alt.Tooltip(
-                    "zhvi_value_usd:Q",
-                    title="Typical home value",
-                    format="$,.0f",
-                ),
-            ],
-        )
-        .add_params(alt.selection_interval(bind="scales"))
+    zhvi_chart = nearest_tooltip_line(
+        zhvi_df,
+        x_title="Month",
+        y_encoding=alt.Y(
+            "zhvi_value_usd:Q",
+            title="Typical home value (USD)",
+            axis=alt.Axis(format="$,.0f"),
+        ),
+        value_field="zhvi_value_usd",
+        tooltip_title="Typical home value",
+        value_format="$,.0f",
     )
     st.altair_chart(zhvi_chart, width="stretch")
 
 with zhvi_chart_col2:
     st.markdown("**Year-over-year change**")
-    zhvi_yoy_chart = (
-        alt.Chart(zhvi_df)
-        .mark_line()
-        .encode(
-            x=alt.X("date:T", title="Month"),
-            y=alt.Y("yoy_change_pct:Q", title="Change vs. year ago (%)"),
-            tooltip=[
-                alt.Tooltip("date:T", title="Month"),
-                alt.Tooltip(
-                    "yoy_change_pct:Q",
-                    title="Change vs. year ago",
-                    format=".2f",
-                ),
-            ],
-        )
-        .add_params(alt.selection_interval(bind="scales"))
+    zhvi_yoy_chart = nearest_tooltip_line(
+        zhvi_df,
+        x_title="Month",
+        y_encoding=alt.Y("yoy_change_pct:Q", title="Change vs. year ago (%)"),
+        value_field="yoy_change_pct",
+        tooltip_title="Change vs. year ago",
+        value_format=".2f",
     )
     st.altair_chart(zhvi_yoy_chart, width="stretch")
 
