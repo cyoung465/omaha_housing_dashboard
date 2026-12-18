@@ -165,8 +165,9 @@ with zhvi_chart_col2:
     st.altair_chart(zhvi_yoy_chart, width="stretch")
 
 st.markdown(
-    "Source: [Zillow Research ZHVI](https://www.zillow.com/research/data/). "
     "ZHVI estimates the value of a typical home; it is not a sale price. "
     "The FHFA index and Zillow dollar estimates use different methods and "
     "should not be compared as if they were the same measure."
 )
+
+st.markdown("Data source: [Zillow Research ZHVI](https://www.zillow.com/research/data/)")
