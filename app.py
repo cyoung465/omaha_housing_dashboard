@@ -8,8 +8,8 @@ DATA_FILE = Path(__file__).resolve().parent / "data" / "processed" / "omaha_hpi.
 ZHVI_DATA_FILE = Path(__file__).resolve().parent / "data" / "processed" / "omaha_zhvi.csv"
 
 st.set_page_config(page_title="Omaha Housing Trends", layout="wide")
-st.title("Omaha Housing Trends")
-st.markdown("##FHFA quarterly House Price Index · Omaha, NE-IA metro · CBSA 36540")
+st.markdown("# Omaha Housing Trends")
+st.markdown("## FHFA quarterly House Price Index · Omaha, NE-IA metro · CBSA 36540")
 
 
 @st.cache_data
