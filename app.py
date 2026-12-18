@@ -8,7 +8,9 @@ DATA_FILE = Path(__file__).resolve().parent / "data" / "processed" / "omaha_hpi.
 
 st.set_page_config(page_title="Omaha Housing Trends", layout="wide")
 st.title("Omaha Housing Trends")
-st.caption("FHFA quarterly House Price Index · Omaha, NE-IA metro · CBSA 36540")
+st.markdown(
+    "**Note:** FHFA quarterly House Price Index · Omaha, NE-IA metro · CBSA 36540"
+)
 
 
 @st.cache_data
@@ -82,7 +84,7 @@ with chart_col2:
     st.altair_chart(chart, use_container_width=True)
 
 
-st.caption(
+st.markdown(
     "The FHFA HPI is an index measuring changes in home values, not a dollar "
     "home price. Year-over-year change compares the index with the same "
     "quarter one year earlier."
