@@ -1,0 +1,17 @@
+{
+  "source": "Federal Housing Finance Agency House Price Index",
+  "source_url": "https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv",
+  "downloaded_at_utc": "2026-12-18T04:20:41.942496+00:00",
+  "series": {
+    "metro_search": "Omaha-Council Bluffs",
+    "hpi_type": "traditional",
+    "hpi_flavor": "all-transactions",
+    "frequency": "quarterly",
+    "geography_level": "MSA",
+    "measure": "index_nsa"
+  },
+  "row_count": 196,
+  "first_date": "1977-10-01",
+  "last_date": "2026-07-01",
+  "output_file": "data/processed/omaha_hpi.csv"
+}
