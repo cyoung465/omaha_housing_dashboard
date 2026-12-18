@@ -85,3 +85,8 @@ st.caption(
     "home price. Year-over-year change compares the index with the same "
     "quarter one year earlier."
 )
+
+st.markdown(
+    "Data source: [Federal Housing Finance Agency (FHFA) House Price Index]"
+    "(https://www.fhfa.gov/hpi/download/monthly/hpi_master.csv)"
+)
