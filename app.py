@@ -143,7 +143,7 @@ zhvi_col3.metric("ZHVI change vs. year ago", f"{latest_zhvi['yoy_change_pct']:+.
 zhvi_chart_col1, zhvi_chart_col2 = st.columns(2)
 
 with zhvi_chart_col1:
-    st.markdown("**Estimated typical home value**")
+    st.subheader("Estimated typical home value")
     zhvi_chart = nearest_tooltip_line(
         zhvi_df,
         x_title="Month",
@@ -159,7 +159,7 @@ with zhvi_chart_col1:
     st.altair_chart(zhvi_chart, width="stretch")
 
 with zhvi_chart_col2:
-    st.markdown("**Year-over-year change**")
+    st.subheader("Year-over-year change")
     zhvi_yoy_chart = nearest_tooltip_line(
         zhvi_df,
         x_title="Month",
