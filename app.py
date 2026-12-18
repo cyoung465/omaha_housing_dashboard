@@ -1,8 +1,8 @@
 from pathlib import Path
 
+import altair as alt
 import pandas as pd
 import streamlit as st
-
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "processed" / "omaha_hpi.csv"
 
@@ -31,21 +31,54 @@ chart_col1, chart_col2 = st.columns(2)
 
 with chart_col1:
     st.subheader("Quarterly HPI (Housing Price Index)")
-    st.line_chart(
-        df,
-        x="date",
-        y="hpi_index_nsa",
-        y_label="HPI - Housing Price Index (not dollars)",
+
+    chart = (
+        alt.Chart(df)
+        .mark_line()
+        .encode(
+            x=alt.X("date:T", title="Quarter"),
+            y=alt.Y(
+                "hpi_index_nsa:Q",
+                title="HPI (not dollars)",
+            ),
+            tooltip=[
+                alt.Tooltip("date:T", title="Quarter"),
+                alt.Tooltip(
+                    "hpi_index_nsa:Q",
+                    title="HPI",
+                    format=".2f",
+                ),
+            ],
+        )
     )
+    st.altair_chart(chart, use_container_width=True)
+
 
 with chart_col2:
     st.subheader("Year-over-year HPI change")
-    st.line_chart(
-        df,
-        x="date",
-        y="yoy_change_pct",
-        y_label="Change vs. same quarter a year earlier (%)",
+
+    chart = (
+        alt.Chart(df)
+        .mark_line()
+        .encode(
+            x=alt.X("date:T", title="Quarter"),
+            y=alt.Y(
+                "yoy_change_pct:Q",
+                title="Change vs. year ago (%)",
+            ),
+            tooltip=[
+                alt.Tooltip("date:T", title="Quarter"),
+                alt.Tooltip(
+                    "yoy_change_pct:Q",
+                    title="Change vs. year ago",
+                    format=".2f",
+                    formatType="number",
+                ),
+            ],
+        )
     )
+    st.altair_chart(chart, use_container_width=True)
+
 
 st.caption(
     "The FHFA HPI is an index measuring changes in home values, not a dollar "
