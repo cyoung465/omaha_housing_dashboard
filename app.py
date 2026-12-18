@@ -24,18 +24,18 @@ latest_quarter = f"{int(latest['year'])} Q{int(latest['quarter'])}"
 
 col1, col2, col3 = st.columns(3)
 col1.metric("Latest quarter", latest_quarter)
-col2.metric("FHFA HPI (index)", f"{latest['hpi_index_nsa']:.2f}")
+col2.metric("FHFA HPI (Housing Price Index)", f"{latest['hpi_index_nsa']:.2f}")
 col3.metric("Index change vs. year ago", f"{latest['yoy_change_pct']:+.2f}%")
 
 chart_col1, chart_col2 = st.columns(2)
 
 with chart_col1:
-    st.subheader("Quarterly HPI index")
+    st.subheader("Quarterly HPI (Housing Price Index)")
     st.line_chart(
         df,
         x="date",
         y="hpi_index_nsa",
-        y_label="HPI index (not dollars)",
+        y_label="HPI - Housing Price Index (not dollars)",
     )
 
 with chart_col2:
