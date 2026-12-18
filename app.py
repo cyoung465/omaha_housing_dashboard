@@ -50,6 +50,7 @@ with chart_col1:
                 ),
             ],
         )
+        .add_params(alt.selection_interval(bind="scales"))
     )
     st.altair_chart(chart, use_container_width=True)
 
@@ -76,6 +77,7 @@ with chart_col2:
                 ),
             ],
         )
+        .add_params(alt.selection_interval(bind="scales"))
     )
     st.altair_chart(chart, use_container_width=True)
 
