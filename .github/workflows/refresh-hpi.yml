@@ -1,8 +1,8 @@
-name: Refresh FHFA HPI
+name: Refresh FHFA and Zillow data
 
 on:
   schedule:
-    - cron: "0 14 1,15 * *" # Bi-Monthly, at 14:00 UTC on the first and 15th
+    - cron: "0 14 1,15 * *" # Twice monthly, at 14:00 UTC on the 1st and 15th
   workflow_dispatch:
 
 permissions:
@@ -25,19 +25,22 @@ jobs:
       - name: Install locked dependencies
         run: uv sync --locked
 
-      - name: Download and process FHFA data
+      - name: Download and process FHFA and Zillow data
         run: uv run python ingest.py
 
       - name: Commit data if the series changed
         run: |
-          if git diff --quiet -- data/processed/omaha_hpi.csv; then
-            git restore -- data/processed/omaha_hpi_metadata.json
-            echo "No HPI series changes; skipping commit."
+          git add data/processed/omaha_hpi.csv data/processed/omaha_zhvi.csv
+
+          if git diff --cached --quiet -- data/processed/omaha_hpi.csv data/processed/omaha_zhvi.csv; then
+            git restore --staged -- data/processed/omaha_hpi.csv data/processed/omaha_zhvi.csv
+            git restore -- data/processed/omaha_hpi_metadata.json data/processed/omaha_zhvi_metadata.json
+            echo "No housing series changes; skipping commit."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/processed/omaha_hpi.csv data/processed/omaha_hpi_metadata.json
-          git commit -m "Update Omaha HPI data"
+          git add data/processed/omaha_hpi_metadata.json data/processed/omaha_zhvi_metadata.json
+          git commit -m "Update Omaha housing data"
           git push
