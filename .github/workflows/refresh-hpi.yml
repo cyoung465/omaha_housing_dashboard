@@ -1,0 +1,43 @@
+name: Refresh FHFA HPI
+
+on:
+  schedule:
+    - cron: "0 14 1 * *" # Monthly, at 14:00 UTC on the first
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Download and process FHFA data
+        run: uv run python ingest.py
+
+      - name: Commit data if the series changed
+        run: |
+          if git diff --quiet -- data/processed/omaha_hpi.csv; then
+            git restore -- data/processed/omaha_hpi_metadata.json
+            echo "No HPI series changes; skipping commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/omaha_hpi.csv data/processed/omaha_hpi_metadata.json
+          git commit -m "Update Omaha HPI data"
+          git push
