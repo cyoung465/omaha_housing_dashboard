@@ -4,7 +4,7 @@ A small Streamlit dashboard for exploring long-term home-price trends in the Oma
 
 Currently, the dashboard shows FHFA’s quarterly House Price Index (HPI) series for the Omaha, NE-IA metro (CBSA 36540), including the index level and its year-over-year percentage change.
 
-Visit omahahousingdashboard.streamlit.app to view the dashboard online - otherwise pull this repo and run it(instructions below).
+Visit [omahahousingdashboard.streamlit.app](omahahousingdashboard.streamlit.app) to view the dashboard online - otherwise pull this repo and run it(instructions below).
 
 ## Dashboard
 
